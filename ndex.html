@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>نُسُكَ | بوابة الشركة</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#f4f6f8;--card:#fff;--ink:#202733;--muted:#697586;--line:#e2e7ec;--accent:#667f72;--accent-dark:#496354;--danger:#b84444;--shadow:0 10px 30px rgba(25,35,45,.06)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif}
+    .top{background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:12px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:800;font-size:19px}
+    .brand h1{font-size:19px;margin:0}.brand small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+    .wrap{max-width:1100px;margin:28px auto;padding:0 16px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+    .login{max-width:440px;margin:9vh auto}.login h2,.panel h2{margin:0 0 8px}.muted{color:var(--muted);font-size:14px}
+    label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;font:inherit;color:var(--ink)}textarea{min-height:85px;resize:vertical}
+    button{border:0;border-radius:10px;padding:11px 16px;background:var(--accent);color:#fff;font:inherit;font-weight:650;cursor:pointer}button:hover{background:var(--accent-dark)}button.secondary{background:#eef1f3;color:var(--ink)}button.danger{background:var(--danger)}button:disabled{opacity:.5;cursor:not-allowed}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stat{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fafbfc}.stat strong{font-size:26px;display:block;margin-top:5px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.ticket{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;background:#fff}.ticket h3{margin:0 0 7px;font-size:16px}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#edf2ef;color:#486353;font-size:12px}.pill.open{background:#fff4dc;color:#89631d}.pill.progress{background:#e8efff;color:#3f5e9b}.pill.resolved{background:#e8f5eb;color:#3b754b}.notice{padding:11px 13px;background:#eef4f0;border-radius:10px;color:#425c4d;margin-top:12px}.error{background:#fff0f0;color:#9e3333}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:550px}th,td{text-align:right;padding:12px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--muted);font-weight:600;background:#fafbfc}
+    @media(max-width:700px){.grid{grid-template-columns:1fr}.top{padding:13px 15px}.panel{padding:17px}.wrap{margin:18px auto}.login{margin:6vh auto}}
+  </style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">ن</div><div><h1>نُسُكَ</h1><small>بوابة العمليات الداخلية · نسخة تدريبية</small></div></div>
+  <button id="logoutBtn" class="secondary hidden">تسجيل الخروج</button>
+</header>
+
+<main class="wrap">
+  <section id="loginView" class="panel login">
+    <h2>تسجيل الدخول</h2>
+    <p class="muted">أدخل بيانات الحساب التجريبي للدخول إلى بوابة الشركة.</p>
+    <label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="demo@example.com">
+    <label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="••••••••">
+    <div class="actions"><button id="loginBtn">دخول</button></div>
+    <div id="loginMsg" class="notice hidden"></div>
+  </section>
+
+  <section id="appView" class="hidden">
+    <div class="panel">
+      <div class="row"><div><h2 id="welcome">أهلًا</h2><div id="roleText" class="muted"></div></div><span class="pill">NUSUK PORTAL</span></div>
+      <div id="appMsg" class="notice hidden"></div>
+    </div>
+    <div id="employeeView" class="hidden">
+      <div class="grid">
+        <div class="stat"><span class="muted">حالة الدوام</span><strong id="attendanceStatus">غير مسجل</strong></div>
+        <div class="stat"><span class="muted">تذاكري المفتوحة</span><strong id="myOpen">0</strong></div>
+        <div class="stat"><span class="muted">التذاكر المنجزة</span><strong id="myDone">0</strong></div>
+      </div>
+      <div class="panel" style="margin-top:18px"><h2>الحضور والانصراف</h2><p class="muted">تسجيل تجريبي عبر الموقع، وليس نظام تحقق رسمي أو بصمة حقيقية.</p><div class="actions"><button id="checkInBtn">تسجيل حضور</button><button id="checkOutBtn" class="secondary">تسجيل انصراف</button></div></div>
+      <div class="panel"><h2>تذاكري</h2><div id="employeeTickets"></div></div>
+    </div>
+
+    <div id="adminView" class="hidden">
+      <div class="grid">
+        <div class="stat"><span class="muted">إجمالي الموظفين</span><strong id="staffCount">0</strong></div>
+        <div class="stat"><span class="muted">إجمالي التذاكر</span><strong id="ticketCount">0</strong></div>
+        <div class="stat"><span class="muted">تذاكر منجزة</span><strong id="resolvedCount">0</strong></div>
+      </div>
+      <div class="panel" style="margin-top:18px"><h2>إنشاء تذكرة</h2>
+        <label for="ticketTitle">عنوان التذكرة</label><input id="ticketTitle" placeholder="مثال: مراجعة طلب عميل">
+        <label for="ticketDesc">التفاصيل</label><textarea id="ticketDesc" placeholder="اكتب وصفًا مختصرًا"></textarea>
+        <label for="ticketAssignee">تعيين إلى موظف</label><select id="ticketAssignee"></select>
+        <div class="actions"><button id="createTicketBtn">إضافة التذكرة</button></div>
+      </div>
+      <div class="panel"><h2>الموظفون</h2><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>القسم</th><th>الدور</th></tr></thead><tbody id="staffTable"></tbody></table></div></div>
+      <div class="panel"><h2>كل التذاكر</h2><div id="adminTickets"></div></div>
+      <div class="panel"><h2>سجل الحضور</h2><div class="table-wrap"><table><thead><tr><th>الموظف</th><th>الحضور</th><th>الانصراف</th></tr></thead><tbody id="attendanceTable"></tbody></table></div></div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ضع Project URL و Publishable/anon key من Supabase هنا.
+  // لا تضع service_role key داخل ملف الموقع.
+  const SUPABASE_URL = "https://fjbxvscbzbamswbzykch.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_gStp6OtCrRyNltKXO99rtw_O3E7y1vg";
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  const $ = id => document.getElementById(id);
+  let currentUser = null, profile = null, profiles = [], tickets = [], attendance = [];
+
+  function message(id, text, error=false){ const el=$(id); el.textContent=text; el.classList.remove("hidden","error"); if(error)el.classList.add("error"); }
+  function clearMessage(id){ $(id).classList.add("hidden"); }
+  function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+  function statusName(s){return s==="resolved"?"منجزة":s==="in_progress"?"قيد التنفيذ":"مفتوحة";}
+  function statusClass(s){return s==="resolved"?"resolved":s==="in_progress"?"progress":"open";}
+  function dateText(s){if(!s)return "—";return new Date(s).toLocaleString("ar-SA",{dateStyle:"short",timeStyle:"short"});}
+  function showApp(){ $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");}
+  function showLogin(){ $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("logoutBtn").classList.add("hidden");}
+
+  async function loadProfile(){
+    const {data,error}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+    if(error)throw error;if(!data)throw new Error("ما لقينا ملف المستخدم في profiles. تأكد من إضافة UID للحساب.");
+    profile=data;
+  }
+  async function loadData(){
+    const p=await db.from("profiles").select("id,full_name,role,department");
+    if(p.error)throw p.error;profiles=p.data||[];
+    const t=await db.from("tickets").select("*").order("created_at",{ascending:false});
+    if(t.error)throw t.error;tickets=t.data||[];
+    const a=await db.from("attendance").select("*").order("check_in",{ascending:false});
+    if(a.error)throw a.error;attendance=a.data||[];
+  }
+  function renderTickets(target, list, admin=false){
+    $(target).innerHTML=list.length?list.map(t=>{
+      const assigned=profiles.find(p=>p.id===t.assigned_to);
+      const controls=!admin?`<div class="actions"><button class="secondary" onclick="setTicket(${t.id},'in_progress')">بدء العمل</button><button onclick="setTicket(${t.id},'resolved')">إنجاز</button></div>`:"";
+      return `<article class="ticket"><div class="row"><h3>${esc(t.title)}</h3><span class="pill ${statusClass(t.status)}">${statusName(t.status)}</span></div><p class="muted">${esc(t.description||"بدون تفاصيل")}</p>${admin?`<small class="muted">المسند إليه: ${esc(assigned?.full_name||"غير محدد")}</small>`:""}<div class="muted" style="margin-top:8px">تاريخ الإنشاء: ${dateText(t.created_at)}${t.resolved_at?" · الإنجاز: "+dateText(t.resolved_at):""}</div>${controls}</article>`;
+    }).join(""):`<p class="muted">ما فيه تذاكر لعرضها حاليًا.</p>`;
+  }
+  async function refresh(){
+    await loadData();
+    if(profile.role==="admin"){
+      $("adminView").classList.remove("hidden");$("employeeView").classList.add("hidden");
+      $("staffCount").textContent=profiles.filter(p=>p.role==="employee").length;
+      $("ticketCount").textContent=tickets.length;$("resolvedCount").textContent=tickets.filter(t=>t.status==="resolved").length;
+      $("staffTable").innerHTML=profiles.filter(p=>p.role==="employee").map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.department||"—")}</td><td>موظف</td></tr>`).join("");
+      $("ticketAssignee").innerHTML=profiles.filter(p=>p.role==="employee").map(p=>`<option value="${p.id}">${esc(p.full_name)}</option>`).join("");
+      renderTickets("adminTickets",tickets,true);
+      $("attendanceTable").innerHTML=attendance.map(a=>{const p=profiles.find(x=>x.id===a.employee_id);return `<tr><td>${esc(p?.full_name||"موظف")}</td><td>${dateText(a.check_in)}</td><td>${dateText(a.check_out)}</td></tr>`}).join("");
+    }else{
+      $("employeeView").classList.remove("hidden");$("adminView").classList.add("hidden");
+      const mine=tickets.filter(t=>t.assigned_to===currentUser.id);
+      $("myOpen").textContent=mine.filter(t=>t.status!=="resolved").length;$("myDone").textContent=mine.filter(t=>t.status==="resolved").length;
+      const active=attendance.find(a=>a.employee_id===currentUser.id&&!a.check_out);
+      $("attendanceStatus").textContent=active?"مسجل حضور":"غير مسجل";
+      renderTickets("employeeTickets",mine,false);
+    }
+  }
+  window.setTicket=async(id,status)=>{
+    const updates={status};if(status==="resolved")updates.resolved_at=new Date().toISOString();
+    const {error}=await db.from("tickets").update(updates).eq("id",id);
+    if(error)message("appMsg","تعذر تحديث التذكرة: "+error.message,true);else{message("appMsg","تم تحديث حالة التذكرة.");await refresh();}
+  };
+  $("loginBtn").onclick=async()=>{
+    clearMessage("loginMsg");$("loginBtn").disabled=true;
+    const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    $("loginBtn").disabled=false;
+    if(error){message("loginMsg","تعذر تسجيل الدخول: "+error.message,true);return;}
+    currentUser=data.user;
+    try{await loadProfile();showApp();$("welcome").textContent="أهلًا، "+profile.full_name;$("roleText").textContent=profile.role==="admin"?"مدير النظام · Management":"موظف · Support";await refresh();}
+    catch(e){message("loginMsg",e.message,true);await db.auth.signOut();showLogin();}
+  };
+  $("logoutBtn").onclick=async()=>{await db.auth.signOut();currentUser=null;profile=null;showLogin();};
+  $("checkInBtn").onclick=async()=>{
+    const active=attendance.find(a=>a.employee_id===currentUser.id&&!a.check_out);
+    if(active){message("appMsg","أنت مسجل حضور بالفعل.");return;}
+    const {error}=await db.from("attendance").insert({employee_id:currentUser.id});
+    if(error)message("appMsg","تعذر تسجيل الحضور: "+error.message,true);else{message("appMsg","تم تسجيل الحضور.");await refresh();}
+  };
+  $("checkOutBtn").onclick=async()=>{
+    const active=attendance.find(a=>a.employee_id===currentUser.id&&!a.check_out);
+    if(!active){message("appMsg","ما عندك حضور مفتوح لتسجيل الانصراف.");return;}
+    const {error}=await db.from("attendance").update({check_out:new Date().toISOString()}).eq("id",active.id);
+    if(error)message("appMsg","تعذر تسجيل الانصراف: "+error.message,true);else{message("appMsg","تم تسجيل الانصراف.");await refresh();}
+  };
+  $("createTicketBtn").onclick=async()=>{
+    const title=$("ticketTitle").value.trim(),description=$("ticketDesc").value.trim(),assigned_to=$("ticketAssignee").value;
+    if(!title||!assigned_to){message("appMsg","اكتب عنوان التذكرة واختر موظفًا.",true);return;}
+    const {error}=await db.from("tickets").insert({title,description,assigned_to});
+    if(error)message("appMsg","تعذر إنشاء التذكرة: "+error.message,true);else{$("ticketTitle").value="";$("ticketDesc").value="";message("appMsg","تم إنشاء التذكرة.");await refresh();}
+  };
+  (async()=>{const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;try{await loadProfile();showApp();$("welcome").textContent="أهلًا، "+profile.full_name;$("roleText").textContent=profile.role==="admin"?"مدير النظام · Management":"موظف · Support";await refresh();}catch(e){showLogin();message("loginMsg",e.message,true);}}})();
+</script>
+</body>
+</html>
